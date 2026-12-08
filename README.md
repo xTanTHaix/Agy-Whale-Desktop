@@ -29,20 +29,10 @@
 
 <br />
 
-<table>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="assets/antigravity_showcase.jpg" alt="Whale Screen live viewer inside Antigravity" width="100%" />
-      <br /><br />
-      <sub><b>1. แผง Whale Screen สดใน Antigravity:</b> สตรีมภาพจากคอนเทนเนอร์พร้อมแถบปรับขนาดจอ, Zoom, FSR และ Log แบบเรียลไทม์</sub>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <img src="assets/antigravity_vision_showcase.jpg" alt="Antigravity AI chat inspecting Whale Desktop output" width="100%" />
-      <br /><br />
-      <sub><b>2. ลูป AI Agent สั่งงานและตรวจสอบภาพจริง:</b> แชตฝั่งซ้ายวิเคราะห์ผลจากภาพ 3D WebGL (<code>whale-webview</code>) ที่รันอยู่ในตู้ฝั่งขวา</sub>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="assets/antigravity_showcase.jpg" alt="Whale Screen live viewer inside Antigravity" width="100%" />
+  <p><i>ภาพตัวอย่างการใช้งานจริงใน Antigravity: แผง Whale Screen สดพร้อมแถบปรับความละเอียด, Zoom, WebGL2 FSR 1.0 (Quality) และ Log แบบเรียลไทม์</i></p>
+</div>
 
 ---
 
@@ -176,7 +166,6 @@ whale-desktop/
 ├── .gitignore                      # กันไฟล์ขนาดใหญ่ (เช่น images/*.tar.gz) และ .venv ไม่ให้เข้า Git
 ├── assets/
 │   ├── antigravity_showcase.jpg    # ภาพเปิดแผง Whale Screen สดใน Antigravity
-│   ├── antigravity_vision_showcase.jpg # ภาพ AI Vision Chat คู่กับพรีวิวใน Antigravity
 │   ├── banner.jpg                  # แบนเนอร์หลักของโปรเจกต์
 │   ├── hud_animated.svg            # ภาพเคลื่อนไหว Whale CMD Status HUD พร้อม 85ms Glow Loader
 │   ├── social_preview.png          # ภาพ Social Preview (1280x640) สำหรับแชร์ลิงก์
