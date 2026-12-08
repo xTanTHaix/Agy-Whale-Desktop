@@ -69,6 +69,7 @@ const html = `<!doctype html>
       letter-spacing: 0.04em;
     }
     .badge.ok { background: #14532d; color: #86efac; }
+    .badge.warn { background: #713f12; color: #fde047; }
     .badge.off { background: #7f1d1d; color: #fca5a5; }
     button, select {
       padding: 4px 8px;
@@ -92,6 +93,12 @@ const html = `<!doctype html>
       font-size: 11px;
       padding: 0 2px;
       flex-shrink: 0;
+      gap: 8px;
+    }
+    #metaInfo {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .stage {
       position: relative;
@@ -106,6 +113,11 @@ const html = `<!doctype html>
       align-items: center;
       justify-content: center;
       padding: 4px;
+      outline: none;
+    }
+    .stage.keys-armed {
+      border-color: #22d3ee;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35);
     }
     .stage img, .stage canvas {
       display: none;
@@ -149,20 +161,48 @@ const html = `<!doctype html>
       color: var(--color-text-primary, #e6edf3);
       font-size: 12px;
     }
-    pre.logs {
+    .logs {
       margin: 0;
-      padding: 7px 9px;
+      padding: 6px 9px;
       border-radius: 6px;
       background: var(--color-background-secondary, #161b22);
       border: 1px solid var(--color-border-primary, #30363d);
       color: var(--color-text-secondary, #8b949e);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
-      line-height: 1.35;
-      max-height: 96px;
-      min-height: 74px;
+      line-height: 1.45;
+      max-height: 108px;
+      min-height: 78px;
       overflow: auto;
-      white-space: pre-wrap;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .log-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: pre;
+    }
+    .log-row.running {
+      color: var(--color-text-primary, #f0f6fc);
+    }
+    .log-icon {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .log-ts {
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .log-msg {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   </style>
 </head>
@@ -175,6 +215,7 @@ const html = `<!doctype html>
     <button id="btnStart" class="primary">Start</button>
     <button id="btnStop">Stop</button>
     <select id="resSelect" title="Virtual Display Resolution">
+      <option value="2560x1600">2560×1600</option>
       <option value="1920x1080">1920×1080</option>
       <option value="1600x900">1600×900</option>
       <option value="1280x720" selected>1280×720</option>
@@ -189,9 +230,15 @@ const html = `<!doctype html>
       <option value="0.5">Zoom: 50%</option>
       <option value="0.35">Zoom: 35%</option>
     </select>
+    <select id="fsrSelect" title="AMD FidelityFX Super Resolution 1.0 (WebGL2)">
+      <option value="quality" selected>FSR: Quality (1.5×)</option>
+      <option value="rcas">FSR: Sharp (1:1)</option>
+      <option value="off">FSR: Off</option>
+    </select>
     <button id="btnMode" class="active" title="Cycle between Crisp 4:4:4+PNG Stream, Lossless PNG, and Live VNC">View: Stream</button>
+    <button id="btnKeys" title="Forward keyboard presses directly into container when stage is focused">Keys: OFF</button>
     <button id="btnCmd">Whale CMD</button>
-    <button id="btnNoVnc" class="primary">Open noVNC</button>
+    <button id="btnNoVnc" class="primary">Open Stream</button>
     <button id="btnBackup">Save Backup</button>
     <button id="btnLive" class="active">Live: ON</button>
     <button id="btnRefresh">Refresh</button>
@@ -200,7 +247,7 @@ const html = `<!doctype html>
     <span id="metaInfo">Connecting...</span>
     <span id="coords">(x, y)</span>
   </div>
-  <div class="stage">
+  <div id="stage" class="stage" tabindex="0">
     <canvas id="screenCanvas" width="1280" height="720"></canvas>
     <img id="screenImg" alt="Whale Desktop Screen" />
     <div id="vncShell" class="vnc-shell">
@@ -212,7 +259,7 @@ const html = `<!doctype html>
     <input id="typeInput" type="text" placeholder="Type text into focused window inside Docker and press Enter..." />
     <button id="btnSendText">Type</button>
   </div>
-  <pre id="logs" class="logs">Waiting for events...</pre>
+  <div id="logs" class="logs">Waiting for events...</div>
   <script>${js}</script>
 </body>
 </html>
