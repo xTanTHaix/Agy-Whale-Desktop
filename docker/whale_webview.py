@@ -2,7 +2,8 @@
 """Lightweight WebKit2GTK pywebview launcher for Whale Desktop Linux containers.
 
 Replaces bloated Chromium app windows with a clean, bar-free webview surface that
-fits the virtual display cleanly and optionally injects a userscript file.
+fits the virtual display cleanly, enables hardware D3D12/Vulkan GL when /dev/dxg
+is mounted, and optionally injects a userscript file.
 """
 
 from __future__ import annotations
@@ -28,6 +29,30 @@ def _get_display_size() -> tuple[int, int]:
     except Exception:
         pass
     return 1280, 720
+
+
+def _configure_graphics_env() -> None:
+    """Enable GPU-accelerated compositing/WebGL when WSL2 /dev/dxg is attached, else safe software GL."""
+    gpu_ready = (
+        os.environ.get("WHALE_GPU_MODE", "auto").lower() != "off"
+        and os.path.exists("/dev/dxg")
+        and os.path.exists("/usr/lib/wsl/lib/libd3d12.so")
+    )
+    # DMA-BUF file descriptors are unsupported under Xvfb; keep DMABUF disabled in both modes.
+    os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+    if gpu_ready:
+        wsl_lib = "/usr/lib/wsl/lib"
+        ld_path = os.environ.get("LD_LIBRARY_PATH", "")
+        if wsl_lib not in ld_path.split(":"):
+            os.environ["LD_LIBRARY_PATH"] = f"{wsl_lib}:{ld_path}" if ld_path else wsl_lib
+        os.environ.setdefault("GALLIUM_DRIVER", "d3d12")
+        os.environ["LIBGL_ALWAYS_SOFTWARE"] = "0"
+        # Allow WebKitGTK compositing + WebGL hardware rendering on Mesa D3D12.
+        os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "0")
+    else:
+        os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
+        os.environ.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
+        os.environ.setdefault("LP_NUM_THREADS", "4")
 
 
 def _inject_script_loop(win: webview.Window, inject_paths: list[str]) -> None:
@@ -73,13 +98,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    # Avoid DMA-BUF/compositor stalls under Xvfb and unlock multi-thread software GL cleanly
-    os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
-    os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
-    if not os.path.exists("/usr/lib/wsl/lib/libd3d12.so"):
-        os.environ.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
-        os.environ.setdefault("LP_NUM_THREADS", "4")
-
+    _configure_graphics_env()
     args = parse_args(argv if argv is not None else sys.argv[1:])
     disp_w, disp_h = _get_display_size()
     full_display = args.width <= 0 and args.height <= 0 and not args.windowed

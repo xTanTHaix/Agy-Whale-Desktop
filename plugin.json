@@ -1,18 +1,18 @@
 {
   "name": "whale-desktop",
   "displayName": "Whale Desktop",
-  "version": "1.0.0",
+  "version": "1.1.188",
   "author": "xTanTHaix",
   "homepage": "https://github.com/xTanTHaix/Agy-Whale-Desktop",
   "repository": {
     "type": "git",
     "url": "https://github.com/xTanTHaix/Agy-Whale-Desktop"
   },
-  "description": "Isolated Docker Linux desktop on Windows (Xvfb + XFCE4 + pywebview) with TurboJPEG 4:4:4 + lossless PNG live viewer, AT-SPI2 + Thai/English OCR Set-of-Mark UI inspection, smooth cursor & key-hold control, macro batches, and offline image backup.",
+  "description": "Isolated Docker Linux desktop on Windows (Debian Trixie + Xvfb + XFCE4 + pywebview) with WSL2 GPU acceleration (Mesa D3D12 + Vulkan Dozen), WebGL2 AMD FSR 1.0 Quality upscaling, zero-copy XShm + libXtst <1ms input, temporal Filmstrip/60Hz reflex triggers, AT-SPI2 + Thai/English OCR, and non-blocking image backups.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Start Whale Desktop, inspect visible UI controls, and open Terminal",
-    "Take a screenshot of Whale Desktop and read what is shown on screen",
+    "Start Whale Desktop, verify GPU/Vulkan acceleration, and open Terminal",
+    "Inspect visible UI controls and capture a temporal Filmstrip clip",
     "Save the running Whale Desktop container state into the plugin image backup"
   ]
 }

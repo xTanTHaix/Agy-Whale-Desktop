@@ -10,9 +10,10 @@ $VenvPy = Join-Path $VenvDir "Scripts\python.exe"
 $ReqFile = Join-Path $PluginRoot "requirements.txt"
 $McpConfigPath = Join-Path $PluginRoot "mcp_config.json"
 $ImagesDir = Join-Path $PluginRoot "images"
-$ArchivePath = Join-Path $ImagesDir "whale-desktop-v1.tar.gz"
+$ArchivePath = Join-Path $ImagesDir "whale-desktop-v1.1.tar.gz"
+$ManifestPath = Join-Path $ImagesDir "manifest.json"
 $DockerDir = Join-Path $PluginRoot "docker"
-$ImageTag = "whale-desktop:v1"
+$ImageTag = "whale-desktop:v1.1"
 
 Write-Host "[1/5] Checking Python 3.10+ on Windows..." -ForegroundColor Cyan
 $pyLauncherArgs = @()
@@ -72,14 +73,45 @@ if (-not $SkipImageBuild) {
     if (-not (Test-Path $ImagesDir)) { New-Item -ItemType Directory -Path $ImagesDir | Out-Null }
 
     if ($ReleaseArchiveUrl -and -not (Test-Path $ArchivePath)) {
+        if ($ReleaseArchiveUrl -notmatch '^https?://') {
+            throw "ReleaseArchiveUrl must be an http:// or https:// URL."
+        }
         Write-Host "  Downloading prebuilt release archive..." -ForegroundColor Yellow
         Invoke-WebRequest -Uri $ReleaseArchiveUrl -OutFile $ArchivePath
     }
 
     if (Test-Path $ArchivePath) {
-        Write-Host "  Loading Docker image from $ArchivePath..." -ForegroundColor Yellow
-        & $VenvPy -c "import gzip, shutil, subprocess, sys; p = subprocess.Popen(['docker','load'], stdin=subprocess.PIPE); gz = gzip.open(sys.argv[1],'rb'); shutil.copyfileobj(gz, p.stdin); gz.close(); p.stdin.close(); sys.exit(p.wait())" $ArchivePath
-        if ($LASTEXITCODE -ne 0) { throw "Failed to restore Docker image from $ArchivePath" }
+        Write-Host "  Verifying and loading Docker image from $ArchivePath..." -ForegroundColor Yellow
+        & $VenvPy -c "
+import gzip, hashlib, json, pathlib, subprocess, sys
+arch = pathlib.Path(sys.argv[1])
+man_p = pathlib.Path(sys.argv[2])
+expected = None
+if man_p.exists():
+    m = json.loads(man_p.read_text(encoding='utf-8'))
+    if m.get('archive') == arch.name:
+        expected = m.get('tar_sha256')
+p = subprocess.Popen(['docker', 'load'], stdin=subprocess.PIPE)
+sha = hashlib.sha256()
+with gzip.open(arch, 'rb') as gz:
+    while True:
+        chunk = gz.read(1048576)
+        if not chunk:
+            break
+        sha.update(chunk)
+        try:
+            p.stdin.write(chunk)
+        except BrokenPipeError:
+            break
+p.stdin.close()
+rc = p.wait()
+if rc != 0:
+    sys.exit(rc)
+if expected and sha.hexdigest().lower() != expected.lower():
+    print(f'SHA-256 mismatch: expected {expected}, got {sha.hexdigest()}', file=sys.stderr)
+    sys.exit(2)
+" $ArchivePath $ManifestPath
+        if ($LASTEXITCODE -ne 0) { throw "Failed to restore/verify Docker image from $ArchivePath" }
     } else {
         Write-Host "  Building Docker image $ImageTag locally from docker/Dockerfile..." -ForegroundColor Yellow
         docker build -t $ImageTag $DockerDir
@@ -90,4 +122,4 @@ if (-not $SkipImageBuild) {
 }
 
 Write-Host ""
-Write-Host "Whale Desktop installation complete! Enable/reload the plugin in Antigravity Customizations." -ForegroundColor Green
+Write-Host "Whale Desktop v1.1 installation complete! Enable/reload the plugin in Antigravity Customizations." -ForegroundColor Green
