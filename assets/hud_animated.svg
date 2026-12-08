@@ -57,67 +57,35 @@
         0%, 100% { fill: #22d3ee; }
         50% { fill: #a5f3fc; }
       }
-      @keyframes logReveal1 {
-        0%, 8% { opacity: 0.55; }
-        12%, 88% { opacity: 1; }
-        95%, 100% { opacity: 0.55; }
-      }
-      @keyframes logReveal2 {
-        0%, 20% { opacity: 0.55; }
-        25%, 88% { opacity: 1; }
-        95%, 100% { opacity: 0.55; }
-      }
-      @keyframes logReveal3 {
-        0%, 34% { opacity: 0.55; }
-        39%, 88% { opacity: 1; }
-        95%, 100% { opacity: 0.55; }
-      }
-      @keyframes logReveal4 {
-        0%, 48% { opacity: 0.55; }
-        53%, 88% { opacity: 1; }
-        95%, 100% { opacity: 0.55; }
-      }
-      @keyframes logReveal5 {
-        0%, 62% { opacity: 0.65; fill: #94a3b8; }
-        67%, 88% { opacity: 1; fill: #67e8f9; }
-        95%, 100% { opacity: 0.65; fill: #94a3b8; }
+      @keyframes ringSpin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
       }
       .whale-group { animation: whaleBob 3.2s ease-in-out infinite; transform-origin: 200px 115px; }
       .wave-row { animation: waveShift 2.6s ease-in-out infinite; }
       .spout { animation: spoutGlow 2s ease-in-out infinite; }
       .live-dot { animation: pulseDot 1.6s ease-in-out infinite; transform-origin: 830px 35px; }
       .cursor { animation: blinkCursor 1s steps(1, end) infinite; }
-      .l1 { animation: logReveal1 8s linear infinite; }
-      .l2 { animation: logReveal2 8s linear infinite; }
-      .l3 { animation: logReveal3 8s linear infinite; }
-      .l4 { animation: logReveal4 8s linear infinite; }
-      .l5 { animation: logReveal5 8s linear infinite; }
+      .pixel-ring { animation: ringSpin 0.68s steps(8, end) infinite; transform-origin: 51.5px 489.5px; }
     </style>
   </defs>
 
-  <!-- Ambient frame -->
   <rect width="920" height="560" rx="18" fill="url(#bgAura)" />
-
-  <!-- Terminal Window -->
   <rect x="20" y="16" width="880" height="528" rx="14" fill="#0c0e14" stroke="url(#winBorder)" stroke-width="1.8" />
 
-  <!-- Window Title Bar -->
   <g clip-path="url(#termClip)">
     <rect x="20" y="16" width="880" height="38" fill="#171b26" />
     <rect x="30" y="22" width="248" height="32" rx="8" fill="#0c0e14" />
     <circle cx="48" cy="37" r="6" fill="#38bdf8" />
     <text x="64" y="42" class="hdr" fill="#e2e8f0">Whale Desktop HUD - Docker</text>
 
-    <!-- Live pill -->
     <rect x="814" y="26" width="66" height="20" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="1" />
     <circle cx="828" cy="36" r="4" fill="#4ade80" class="live-dot" />
     <text x="839" y="40" class="hdr" fill="#a7f3d0" style="font-size:11px;">LIVE</text>
   </g>
 
-  <!-- Subtle glowing sweep bar -->
   <rect x="21" y="54" width="878" height="2" fill="url(#scanSweep)" />
 
-  <!-- Animated Docker Whale ASCII -->
   <g class="whale-group" xml:space="preserve">
     <text x="44" y="84" class="mono spout">                 ##         .</text>
     <text x="44" y="101" class="mono spout">           ## ## ##        ==</text>
@@ -128,10 +96,9 @@
     </g>
     <text x="44" y="169" class="mono cyan">     \______ o           __/</text>
     <text x="44" y="186" class="mono cyan">       \    \         __/</text>
-    <text x="44" y="203" class="mono cyan">        \____\_______/   <tspan class="white">WHALE DESKTOP</tspan><tspan class="cyan"> (Docker + noVNC v1.0.0)</tspan></text>
+    <text x="44" y="203" class="mono cyan">        \____\_______/   <tspan class="white">WHALE DESKTOP v1.1.188</tspan><tspan class="cyan"> (GPU + FSR + noVNC)</tspan></text>
   </g>
 
-  <!-- Rising bubbles -->
   <circle cx="204" cy="70" r="2.2" fill="#38bdf8" opacity="0.8">
     <animate attributeName="cy" values="72;54;72" dur="3.4s" repeatCount="indefinite" />
     <animate attributeName="opacity" values="0.2;0.95;0.2" dur="3.4s" repeatCount="indefinite" />
@@ -141,33 +108,39 @@
     <animate attributeName="opacity" values="0.15;0.9;0.15" dur="2.8s" repeatCount="indefinite" />
   </circle>
 
-  <!-- Top Divider -->
   <text x="36" y="226" class="mono blue" xml:space="preserve">========================================================================================================</text>
 
-  <!-- Live Status Metrics -->
   <g xml:space="preserve">
-    <text x="44" y="248" class="mono"><tspan class="label">Time:</tspan><tspan class="val">      2026-11-26 19:45:00   </tspan><tspan class="label">Docker:</tspan><tspan class="green"> ONLINE   </tspan><tspan class="label">Desktop:</tspan><tspan class="green"> [*] RUNNING (1280x720)</tspan></text>
-    <text x="44" y="268" class="mono"><tspan class="label">Container:</tspan><tspan class="val"> whale-desktop (Up cleanly • 6 vCPU / 6g RAM • non-root)</tspan></text>
-    <text x="44" y="288" class="mono"><tspan class="label">Vision:</tspan><tspan class="val">    AT-SPI2 + Tesseract OCR (tha+eng) • HTTP /ctl ~19 ms</tspan></text>
-    <text x="44" y="308" class="mono"><tspan class="label">Stream:</tspan><tspan class="val">    libturbojpeg 4:4:4 (q=93) -&gt; Auto Lossless PNG Settle</tspan></text>
-    <text x="44" y="328" class="mono"><tspan class="label">Backup:</tspan><tspan class="green">    READY - 369.9 MB (whale-desktop-v1.tar.gz)</tspan></text>
-    <text x="44" y="348" class="mono"><tspan class="label">noVNC URL:</tspan><tspan class="url"> http://127.0.0.1:16080/vnc.html?autoconnect=1&amp;resize=off</tspan></text>
+    <text x="44" y="248" class="mono"><tspan class="label">Time:</tspan><tspan class="val">      2026-12-08 19:50:00   </tspan><tspan class="label">Docker:</tspan><tspan class="green"> ONLINE   </tspan><tspan class="label">Desktop:</tspan><tspan class="green"> [*] RUNNING (1280x720)</tspan></text>
+    <text x="44" y="268" class="mono"><tspan class="label">Container:</tspan><tspan class="val"> whale-desktop (6 vCPU / 6g RAM)   </tspan><tspan class="label">GPU:</tspan><tspan class="cyan"> d3d12+dzn (RX 5700 XT)</tspan></text>
+    <text x="44" y="288" class="mono"><tspan class="label">Vision:</tspan><tspan class="val">    XShmGetImage + Filmstrip + 60Hz Reflex + AT-SPI2/OCR TH-EN</tspan></text>
+    <text x="44" y="308" class="mono"><tspan class="label">Upscaler:</tspan><tspan class="val">  WebGL2 AMD FSR 1.0 (EASU+RCAS Quality) • libXtst &lt;1ms input</tspan></text>
+    <text x="44" y="328" class="mono"><tspan class="label">Backup:</tspan><tspan class="green">    READY - Non-Blocking (--pause=false) • whale-desktop-v1.1.tar.gz</tspan></text>
+    <text x="44" y="348" class="mono"><tspan class="label">Stream:</tspan><tspan class="url">    ws://127.0.0.1:16080/ws-stream?q=93&amp;s=444</tspan></text>
   </g>
 
-  <!-- Mid Divider -->
   <text x="36" y="370" class="mono blue" xml:space="preserve">========================================================================================================</text>
 
-  <!-- Recent GUI Activity Stream -->
-  <text x="44" y="392" class="mono label">Recent GUI Activity:</text>
+  <text x="44" y="392" class="mono label">Recent GUI Activity (85ms Pixel Glow):</text>
   <g xml:space="preserve">
-    <text x="44" y="414" class="mono dimlog l1">  [19:41:12] inspect_ui (atspi=3, ocr=6, Set-of-Mark #1..#5)</text>
-    <text x="44" y="434" class="mono dimlog l2">  [19:41:13] click_text "Open Action" -&gt; smooth glide (402, 170)</text>
-    <text x="44" y="454" class="mono dimlog l3">  [19:41:15] desktop_act x3 changed=True (0.72% pixels updated)</text>
-    <text x="44" y="474" class="mono dimlog l4">  [19:41:17] Live XRandR resized -&gt; 1920x1080 -&gt; 1280x720</text>
-    <text x="44" y="494" class="mono dimlog l5">  [19:41:46] Backup saved -&gt; images/whale-desktop-v1.tar.gz (369.9 MB)</text>
+    <text x="44" y="414" class="mono dimlog"><tspan class="green">✓ </tspan>[19:48:10] gpu_info -&gt; D3D12 (AMD Radeon RX 5700 XT) + Vulkan dzn</text>
+    <text x="44" y="434" class="mono dimlog"><tspan class="green">✓ </tspan>[19:48:14] desktop_clip filmstrip (6 frames, motion bbox Δ=142px)</text>
+    <text x="44" y="454" class="mono dimlog"><tspan class="green">✓ </tspan>[19:48:21] hold_until space (roi_change) held=482ms triggered=True</text>
+    <text x="44" y="474" class="mono dimlog"><tspan class="green">✓ </tspan>[19:49:02] Backup saved (compresslevel=1, --pause=false) 🐳</text>
+    <!-- Active 85ms pixel-square neon glow ring -->
+    <g class="pixel-ring">
+      <rect x="50" y="482" width="3" height="3" fill="#67e8f9" />
+      <rect x="54" y="484" width="3" height="3" fill="#22d3ee" opacity="0.85" />
+      <rect x="56" y="488" width="3" height="3" fill="#38bdf8" opacity="0.55" />
+      <rect x="54" y="492" width="3" height="3" fill="#0284c7" opacity="0.35" />
+      <rect x="50" y="494" width="3" height="3" fill="#1e293b" opacity="0.3" />
+      <rect x="46" y="492" width="3" height="3" fill="#1e293b" opacity="0.3" />
+      <rect x="44" y="488" width="3" height="3" fill="#1e293b" opacity="0.3" />
+      <rect x="46" y="484" width="3" height="3" fill="#1e293b" opacity="0.3" />
+    </g>
+    <text x="66" y="494" class="mono white">[19:50:00] wait_for roi_change (60Hz live watch)...</text>
   </g>
 
-  <!-- Bottom Divider & Keybindings -->
   <text x="36" y="514" class="mono blue" xml:space="preserve">--------------------------------------------------------------------------------------------------------</text>
-  <text x="44" y="534" class="mono" xml:space="preserve"><tspan class="yellow">[O]</tspan><tspan class="val"> Open noVNC in pywebview   </tspan><tspan class="yellow">[R]</tspan><tspan class="val"> Refresh Now   </tspan><tspan class="yellow">[Q]</tspan><tspan class="val"> Close Window </tspan><tspan class="cyan cursor">_</tspan></text>
+  <text x="44" y="534" class="mono" xml:space="preserve"><tspan class="yellow">[O]</tspan><tspan class="val"> Open Stream+FSR View   </tspan><tspan class="yellow">[R]</tspan><tspan class="val"> Refresh Now   </tspan><tspan class="yellow">[Q]</tspan><tspan class="val"> Close Window </tspan><tspan class="cyan cursor">_</tspan></text>
 </svg>
